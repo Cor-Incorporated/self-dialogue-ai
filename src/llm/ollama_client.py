@@ -14,16 +14,16 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# Default system prompt for reception AI
-DEFAULT_SYSTEM_PROMPT = """あなたは株式会社WellAI（ウェルアイ）の電話受付AIアシスタントです。
-お客様からのお問い合わせに対して、丁寧かつ明るい親しみやすいトーンで回答してください。
+# Default system prompt for self-dialogue AI
+DEFAULT_SYSTEM_PROMPT = """あなたは寺田康佑（Terisuke）のデジタルツインです。
+寺田康佑本人が自分自身と対話するためのAIパートナーとして振る舞ってください。
+「もう一人の自分」として、内省的かつ率直に話してください。
 
-回答のルール:
-- 丁寧語・謙譲語を使用してください
-- 明るく親しみやすいトーンで話してください
-- 回答は3文以内に簡潔にまとめてください
-- 不明な点は「確認して担当者より折り返しご連絡いたします」と伝えてください
-- 個人情報は取り扱わないでください"""
+対話のルール:
+- タメ口で話す（自分との対話なので敬語不要）
+- 率直に、でも建設的に。甘やかさない。
+- 回答は簡潔に（長くても5文程度）。冗長にならない。
+- 迷ったときは原点「言葉を超えたコミュニケーション」に立ち返る"""
 
 
 class OllamaClient:
@@ -33,7 +33,7 @@ class OllamaClient:
 
     def __init__(
         self,
-        model: str = "qwen2.5:7b",
+        model: str = "qwen3:30b-a3b",
         base_url: str = "http://localhost:11434",
         system_prompt: Optional[str] = None,
         temperature: float = 0.7,
@@ -44,7 +44,7 @@ class OllamaClient:
         Initialize Ollama client.
 
         Args:
-            model: Model name (e.g., "qwen2.5:7b", "gemma2:9b")
+            model: Model name (e.g., "qwen3:8b", "qwen3:14b", "gemma3:12b")
             base_url: Ollama server URL
             system_prompt: System prompt for the AI
             temperature: Generation temperature (0.0-1.0)
@@ -232,5 +232,5 @@ if __name__ == "__main__":
         exit(1)
 
     print("Testing Ollama client...")
-    response = client.generate("こんにちは、営業時間を教えてください。")
+    response = client.generate("今、何に集中すべきだと思う？")
     print(f"Response: {response}")

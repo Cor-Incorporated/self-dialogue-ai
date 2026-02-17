@@ -290,6 +290,11 @@ class VoiceReceptionApp:
         if self.tts and full_response.strip():
             try:
                 audio_data_out, sr = self._synthesize_speech(full_response)
+                # Explicitly convert float32/float64 to int16
+                # to avoid Gradio auto-conversion warning
+                if audio_data_out.dtype in (np.float32, np.float64):
+                    audio_data_out = np.clip(audio_data_out, -1.0, 1.0)
+                    audio_data_out = (audio_data_out * 32767).astype(np.int16)
                 audio_output = (sr, audio_data_out)
                 logger.info(f"TTS generated: {len(audio_data_out)} samples at {sr}Hz")
             except Exception as e:
@@ -443,32 +448,43 @@ function initPTT() {
                     console.log('Audio encoded, length:', base64data.length);
 
                     // Find Gradio's textbox - try multiple selectors
-                    let hiddenInput = document.querySelector('#ptt-audio-data textarea');
+                    // Gradio 6 may place elem_id on a wrapper div or directly on the input
+                    var hiddenInput = document.querySelector('#ptt-audio-data textarea');
                     if (!hiddenInput) {
                         hiddenInput = document.querySelector('#ptt-audio-data input[type="text"]');
                     }
                     if (!hiddenInput) {
-                        // Gradio 6.x structure: elem_id is on the wrapper, textarea is inside
-                        const wrapper = document.getElementById('ptt-audio-data');
+                        hiddenInput = document.querySelector('#ptt-audio-data [data-testid="textbox"]');
+                    }
+                    if (!hiddenInput) {
+                        var wrapper = document.getElementById('ptt-audio-data');
                         if (wrapper) {
-                            hiddenInput = wrapper.querySelector('textarea, input');
+                            // elem_id might be directly on the input element itself
+                            if (wrapper.tagName === 'INPUT' || wrapper.tagName === 'TEXTAREA') {
+                                hiddenInput = wrapper;
+                            } else {
+                                hiddenInput = wrapper.querySelector('textarea, input');
+                            }
                         }
                     }
 
-                    console.log('Found hidden input:', !!hiddenInput);
+                    console.log('Found hidden input:', !!hiddenInput,
+                        hiddenInput ? hiddenInput.tagName : 'N/A');
 
                     if (hiddenInput) {
-                        // Update value using native setter to trigger Gradio's change detection
-                        const proto = hiddenInput.tagName === 'TEXTAREA'
+                        // Update value using native setter to trigger Gradio/Svelte change detection
+                        var proto = hiddenInput.tagName === 'TEXTAREA'
                             ? window.HTMLTextAreaElement.prototype
                             : window.HTMLInputElement.prototype;
-                        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+                        var nativeInputValueSetter = Object.getOwnPropertyDescriptor(proto, 'value').set;
                         nativeInputValueSetter.call(hiddenInput, base64data);
+                        // Dispatch both input and change events for Svelte 5 compatibility
                         hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
 
                         // Click submit button
-                        setTimeout(() => {
-                            let submitBtn = document.querySelector('#ptt-submit-btn button');
+                        setTimeout(function() {
+                            var submitBtn = document.querySelector('#ptt-submit-btn button');
                             if (!submitBtn) {
                                 submitBtn = document.querySelector('#ptt-submit-btn');
                             }
@@ -477,10 +493,15 @@ function initPTT() {
                                 submitBtn.click();
                             } else {
                                 console.error('Submit button not found');
+                                status.textContent = '⚠️ 送信ボタンが見つかりません';
+                                status.style.color = '#ef4444';
                             }
-                        }, 150);
+                        }, 200);
                     } else {
-                        console.error('Hidden input not found. DOM structure:', document.getElementById('ptt-audio-data')?.innerHTML);
+                        console.error('Hidden input not found. DOM:',
+                            document.getElementById('ptt-audio-data')?.outerHTML?.substring(0, 300));
+                        status.textContent = '⚠️ 送信先が見つかりません。ページを再読み込みしてください';
+                        status.style.color = '#ef4444';
                     }
                 };
                 reader.readAsDataURL(audioBlob);
@@ -555,9 +576,8 @@ function fixBrokenLabels() {
 // Start initialization
 setTimeout(initPTT, 1000);
 setTimeout(fixBrokenLabels, 2000);
-// Re-run after Gradio dynamic updates
-new MutationObserver(function() { fixBrokenLabels(); })
-    .observe(document.body, { childList: true, subtree: true });
+// Run once more after Gradio finishes dynamic rendering
+setTimeout(fixBrokenLabels, 5000);
 """
 
 
@@ -656,7 +676,7 @@ def create_ui(app: VoiceReceptionApp) -> Tuple[gr.Blocks, dict]:
         title=ui_config.get("title", "音声AI受付システム"),
     ) as demo:
         # Header
-        gr.Markdown("# 🎙️ 音声AI受付システム")
+        gr.Markdown("# 🎙️ Terisuke AI - Self Dialogue")
 
         # Status indicator
         status_html = gr.HTML(
@@ -676,9 +696,10 @@ def create_ui(app: VoiceReceptionApp) -> Tuple[gr.Blocks, dict]:
                 gr.HTML(PTT_HTML)
 
                 # Hidden textbox for base64 audio
+                # NOTE: label="" is intentional - label=None with show_label=False
+                # changes Gradio 6's DOM structure, breaking JS querySelector access.
                 audio_base64_input = gr.Textbox(
-                    label=None,
-                    show_label=False,
+                    label="",
                     elem_id="ptt-audio-data",
                     elem_classes=["hidden-input"],
                     container=False,
@@ -713,12 +734,12 @@ def create_ui(app: VoiceReceptionApp) -> Tuple[gr.Blocks, dict]:
                 # Current turn display
                 with gr.Group():
                     recognized_text = gr.Textbox(
-                        label="📝 あなたの発言",
+                        label="📝 康佑の発言",
                         lines=2,
                         interactive=False,
                     )
                     response_text = gr.Textbox(
-                        label="💬 AIの回答",
+                        label="💬 もう一人の自分",
                         lines=3,
                         interactive=False,
                     )
@@ -1040,7 +1061,7 @@ def create_ui(app: VoiceReceptionApp) -> Tuple[gr.Blocks, dict]:
             knowledge_content = gr.Textbox(
                 label="内容（マークダウン形式）",
                 lines=8,
-                placeholder="# 会社概要\n\n株式会社WellAIは...",
+                placeholder="# 新しいナレッジ\n\n自分の経験や知識を追加...",
             )
             with gr.Row():
                 knowledge_add_btn = gr.Button("➕ 登録 / 更新", size="sm", variant="primary")

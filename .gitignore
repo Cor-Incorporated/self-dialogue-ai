@@ -44,7 +44,7 @@ models/qwen-tts/
 !models/.gitkeep
 
 # Data (user-specific)
-data/knowledge/*.md
+# data/knowledge/*.md  # ペルソナ情報はリポジトリに含める
 data/voice_samples/*.wav
 data/vectorstore/
 !data/knowledge/.gitkeep

@@ -4,61 +4,81 @@
 # 固有名詞や専門用語の読み仮名を定義します。
 
 # 優先度: high > medium > low
-# high: 必ず置換（社名、製品名など）
+# high: 必ず置換（人名、会社名、プロジェクト名など）
 # medium: 文脈によって置換
 # low: 必要に応じて置換
 
 terms:
-  # === 会社名・組織名 ===
-  - original: "WellAI"
-    reading: "ウェルアイ"
-    priority: high
-
-  - original: "株式会社WellAI"
-    reading: "かぶしきがいしゃウェルアイ"
-    priority: high
-
-  - original: "Tenstorrent"
-    reading: "テンストレント"
-    priority: high
-
-  - original: "マクニカ"
-    reading: "マクニカ"
-    priority: high
-
-  # === 製品名・サービス名 ===
-  - original: "MIRAI"
-    reading: "ミライ"
-    priority: high
-
-  - original: "採用AIX"
-    reading: "さいようエーアイエックス"
-    priority: high
-
-  - original: "営業AIX"
-    reading: "えいぎょうエーアイエックス"
-    priority: high
-
-  - original: "顧客対応AIX"
-    reading: "こきゃくたいおうエーアイエックス"
-    priority: high
-
-  - original: "AIX"
-    reading: "エーアイエックス"
-    priority: high
-
   # === 人名 ===
-  - original: "古井戸"
-    reading: "こいど"
+  - original: "寺田康佑"
+    reading: "てらだこうすけ"
     priority: high
 
-  - original: "古井戸俊也"
-    reading: "こいどしゅんや"
+  - original: "Terisuke"
+    reading: "テリスケ"
     priority: high
 
-  # === 技術用語 ===
-  - original: "推論アクセラレータ"
-    reading: "すいろんアクセラレータ"
+  - original: "諫山"
+    reading: "いさやま"
+    priority: high
+
+  # === 会社名・組織名 ===
+  - original: "Cor.株式会社"
+    reading: "コーかぶしきがいしゃ"
+    priority: high
+
+  - original: "Cor."
+    reading: "コーかぶしきがいしゃ"
+    priority: high
+
+  - original: "G's Academy"
+    reading: "ジーズアカデミー"
+    priority: high
+
+  # === プロジェクト名 ===
+  - original: "TapForge"
+    reading: "タップフォージ"
+    priority: high
+
+  - original: "PochiGuard"
+    reading: "ポチガード"
+    priority: high
+
+  - original: "BoltSite"
+    reading: "ボルトサイト"
+    priority: high
+
+  - original: "IoTRealm"
+    reading: "アイオーティーレルム"
+    priority: high
+
+  # === テクノロジー・ツール ===
+  - original: "Claude"
+    reading: "クロード"
+    priority: high
+
+  - original: "Cursor"
+    reading: "カーソル"
+    priority: high
+
+  - original: "LeRobot"
+    reading: "レロボット"
+    priority: high
+
+  - original: "Codex"
+    reading: "コデックス"
+    priority: high
+
+  - original: "Antigravity"
+    reading: "アンティグラビティ"
+    priority: high
+
+  - original: "RAG"
+    reading: "ラグ"
+    priority: medium
+
+  - original: "RAGAS"
+    reading: "ラガス"
     priority: medium
 
   - original: "NFC"
@@ -73,13 +93,43 @@ terms:
     reading: "エルエルエム"
     priority: medium
 
-  - original: "RAG"
-    reading: "ラグ"
+  - original: "IoT"
+    reading: "アイオーティー"
+    priority: medium
+
+  - original: "OCR"
+    reading: "オーシーアール"
+    priority: medium
+
+  - original: "Terraform"
+    reading: "テラフォーム"
     priority: medium
 
   - original: "AI"
     reading: "エーアイ"
-    priority: low  # 文脈によっては「あい」と読む場合も
+    priority: low
+
+  # === コミュニティ・場所 ===
+  - original: "AkarengaLT"
+    reading: "アカレンガエルティー"
+    priority: high
+
+  - original: "エンジニアカフェ"
+    reading: "エンジニアカフェ"
+    priority: high
+
+  - original: "LT"
+    reading: "エルティー"
+    priority: medium
+
+  # === 音楽関連 ===
+  - original: "ASD"
+    reading: "エーエスディー"
+    priority: medium
+
+  - original: "もののけ姫"
+    reading: "もののけひめ"
+    priority: high
 
 # パターンマッチング（正規表現）
 patterns:
@@ -99,6 +149,10 @@ patterns:
   - pattern: "([0-9]{2,4})-([0-9]{2,4})-([0-9]{4})"
     replacement: "\\1の\\2の\\3"
 
+  # 倍率表記
+  - pattern: "([0-9.]+)倍"
+    replacement: "\\1ばい"
+
 # 読み上げスタイル設定
 style:
   # 句読点での間（ミリ秒）
@@ -113,7 +167,7 @@ style:
 
 # カスタム挨拶テンプレート
 greetings:
-  opening: "お電話ありがとうございます。{company_name}でございます。"
-  transfer: "少々お待ちください。担当者にお繋ぎいたします。"
-  closing: "お電話ありがとうございました。失礼いたします。"
-  hold: "ただいま確認しておりますので、少々お待ちください。"
+  opening: "よう、康佑。今日は何を話す？"
+  transfer: "ちょっと考えさせて。"
+  closing: "じゃあまた話そう。"
+  hold: "うーん、ちょっと整理させて。"

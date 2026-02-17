@@ -2,42 +2,70 @@
 # UI から追加・削除できます
 
 corrections:
-  # === 会社名 ===
-  - wrong: "うぇるあい"
-    correct: "WellAI"
-    note: "会社名 (株式会社WellAI)"
-  - wrong: "ウェルエーアイ"
-    correct: "WellAI"
-    note: "会社名 - 誤読み修正"
-  - wrong: "well ai"
-    correct: "WellAI"
-    note: "会社名 - 英語スペース区切り"
-
   # === 人名 ===
-  - wrong: "ふるいど"
-    correct: "こいど"
-    note: "代表取締役 古井戸俊也 - Voskが「ふるいど」と誤認識"
-  - wrong: "古井戸"
-    correct: "こいど"
-    note: "代表取締役の姓 - 読み修正"
+  - wrong: "てりすけ"
+    correct: "Terisuke"
+    note: "ハンドルネーム"
+  - wrong: "テリスケ"
+    correct: "Terisuke"
+    note: "ハンドルネーム - カタカナ"
+  - wrong: "こうすけ"
+    correct: "康佑"
+    note: "寺田康佑の名前"
+  - wrong: "いさやま"
+    correct: "諫山"
+    note: "サブエンジニア 諫山さん"
 
-  # === 製品・サービス名 ===
-  - wrong: "みらい"
-    correct: "MIRAI"
-    note: "AI推論サーバ製品名"
-  - wrong: "未来"
-    correct: "MIRAI"
-    note: "AI推論サーバ製品名 - 漢字誤認識"
-  - wrong: "エーアイエックス"
-    correct: "AIX"
-    note: "AIXサービスシリーズ名"
+  # === 会社名 ===
+  - wrong: "こー"
+    correct: "Cor"
+    note: "Cor.株式会社"
+  - wrong: "コーかぶしきがいしゃ"
+    correct: "Cor.株式会社"
+    note: "会社正式名"
 
-  # === パートナー企業 ===
-  - wrong: "テンストレント"
-    correct: "Tenstorrent"
-    note: "AI推論チップメーカー"
-  - wrong: "まくにか"
-    correct: "マクニカ"
-    note: "パートナー企業 (株式会社マクニカ)"
+  # === プロジェクト名 ===
+  - wrong: "タップフォージ"
+    correct: "TapForge"
+    note: "NFCデジタル名刺サービス"
+  - wrong: "ポチガード"
+    correct: "PochiGuard"
+    note: "愛犬ノア＆ロコ GPS トラッカー"
+  - wrong: "ぼるとさいと"
+    correct: "BoltSite"
+    note: "プロジェクト名"
+  - wrong: "あいおーてぃーれるむ"
+    correct: "IoTRealm"
+    note: "IoTプラットフォーム"
+
+  # === テクノロジー ===
+  - wrong: "くろーど"
+    correct: "Claude"
+    note: "Anthropic Claude"
+  - wrong: "かーそる"
+    correct: "Cursor"
+    note: "AI IDE"
+  - wrong: "れろぼっと"
+    correct: "LeRobot"
+    note: "ロボティクスAI"
+  - wrong: "らぐ"
+    correct: "RAG"
+    note: "Retrieval-Augmented Generation"
+
+  # === コミュニティ ===
+  - wrong: "あかれんが"
+    correct: "Akarenga"
+    note: "AkarengaLT（LTイベント）"
+  - wrong: "じーず"
+    correct: "G's"
+    note: "G's Academy"
+  - wrong: "えんじにあかふぇ"
+    correct: "エンジニアカフェ"
+    note: "福岡市エンジニアカフェ"
+
+  # === 音楽関連 ===
+  - wrong: "もののけひめ"
+    correct: "もののけ姫"
+    note: "原体験エピソード"
 
 patterns: []
