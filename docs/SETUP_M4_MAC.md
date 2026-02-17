@@ -3,7 +3,7 @@
 ## 概要
 
 このガイドでは、M4 Max MacBook Pro（Apple Silicon / ARM64）環境での
-Local Voice Reception AI のセットアップ手順を説明します。
+Self Dialogue AI のセットアップ手順を説明します。
 
 ## 前提条件
 
@@ -11,7 +11,7 @@ Local Voice Reception AI のセットアップ手順を説明します。
 |------|------|
 | OS | macOS Sonoma 15.0以上 |
 | チップ | Apple M4 Max |
-| メモリ | 32GB以上推奨（64GB理想） |
+| メモリ | 128GB推奨（Qwen3 30B-A3B MoE に最適） |
 | ストレージ | 50GB以上の空き容量 |
 | Python | 3.12（mise で自動管理） |
 | Homebrew | インストール済み |
@@ -51,8 +51,8 @@ brew install ollama
 ### 2.1 リポジトリのクローン
 
 ```bash
-git clone https://github.com/WellAI-Dev/local-voice-reception.git
-cd local-voice-reception
+git clone https://github.com/Cor-Incorporated/self-dialogue-ai.git
+cd self-dialogue-ai
 ```
 
 ### 2.2 Python + 依存関係のインストール
@@ -133,8 +133,8 @@ huggingface-cli download Qwen/Qwen3-TTS-12Hz-1.7B-Base \
 ollama serve &
 
 # 推奨モデルのダウンロード
-ollama pull qwen2.5:7b        # バランス型
-ollama pull gemma2:2b         # 軽量版（テスト用）
+ollama pull qwen3:30b-a3b     # MoE: 30B total, 3B active
+ollama pull qwen3:4b          # 軽量版（テスト用）
 
 # モデルの確認
 ollama list
@@ -197,7 +197,7 @@ mise run run
 
 ```bash
 # CLI で直接テスト
-ollama run qwen2.5:7b "こんにちは、簡単な自己紹介をしてください。"
+ollama run qwen3:30b-a3b "今、何に一番集中すべきだと思う？"
 ```
 
 ## 6. トラブルシューティング
@@ -238,7 +238,7 @@ tts:
 
 llm:
   ollama:
-    model: "qwen2.5:7b"   # バランス型
+    model: "qwen3:30b-a3b"   # MoE: 30B total, 3B active
 
 stt:
   model_path: "models/vosk/vosk-model-small-ja-0.22"
