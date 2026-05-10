@@ -23,9 +23,9 @@ def stt_dict_path(tmp_path):
     """Create a temporary STT dictionary YAML file."""
     dict_content = {
         "corrections": [
-            {"wrong": "みらい", "correct": "MIRAI", "note": "製品名"},
+            {"wrong": "さんぷるぼっと", "correct": "SampleBot", "note": "製品名"},
             {"wrong": "えーぴーあい", "correct": "API", "note": "技術用語"},
-            {"wrong": "うぇるあい", "correct": "WellAI", "note": "会社名"},
+            {"wrong": "さんぷるこーぷ", "correct": "SampleCorp", "note": "会社名"},
         ],
         "patterns": [
             {"pattern": "おでんわ", "replacement": "お電話"},
@@ -61,8 +61,8 @@ class TestLoading:
     def test_load_valid_dictionary(self, stt_dict):
         corrections = stt_dict.list_corrections()
         assert len(corrections) == 3
-        assert corrections[0]["wrong"] == "みらい"
-        assert corrections[0]["correct"] == "MIRAI"
+        assert corrections[0]["wrong"] == "さんぷるぼっと"
+        assert corrections[0]["correct"] == "SampleBot"
 
     def test_load_patterns(self, stt_dict):
         patterns = stt_dict.list_patterns()
@@ -155,13 +155,13 @@ class TestCorrection:
     """Test text correction functionality."""
 
     def test_exact_correction(self, stt_dict):
-        result = stt_dict.correct("みらいにでんわしました")
-        assert "MIRAI" in result
-        assert "みらい" not in result
+        result = stt_dict.correct("さんぷるぼっとにでんわしました")
+        assert "SampleBot" in result
+        assert "さんぷるぼっと" not in result
 
     def test_multiple_corrections_in_text(self, stt_dict):
-        result = stt_dict.correct("みらいのえーぴーあいを使う")
-        assert "MIRAI" in result
+        result = stt_dict.correct("さんぷるぼっとのえーぴーあいを使う")
+        assert "SampleBot" in result
         assert "API" in result
 
     def test_pattern_correction(self, stt_dict):
@@ -182,13 +182,13 @@ class TestCorrection:
 
     def test_longest_match_first(self, stt_dict):
         """Longer corrections should be applied first to avoid partial matches."""
-        result = stt_dict.correct("うぇるあいのみらいにでんわ")
-        assert "WellAI" in result
-        assert "MIRAI" in result
+        result = stt_dict.correct("さんぷるこーぷのさんぷるぼっとにでんわ")
+        assert "SampleCorp" in result
+        assert "SampleBot" in result
 
     def test_empty_dictionary_returns_original(self, empty_dict_path):
         dictionary = STTDictionary(empty_dict_path)
-        text = "みらいにでんわしました"
+        text = "さんぷるぼっとにでんわしました"
         assert dictionary.correct(text) == text
 
     def test_correction_with_invalid_pattern(self, tmp_path):
@@ -221,13 +221,13 @@ class TestCorrectionCRUD:
         assert "ふぁいる" in wrong_values
 
     def test_add_correction_updates_existing(self, stt_dict):
-        stt_dict.add_correction("みらい", "Core", "英語表記")
+        stt_dict.add_correction("さんぷるぼっと", "Core", "英語表記")
         corrections = stt_dict.list_corrections()
-        entry = next(c for c in corrections if c["wrong"] == "みらい")
+        entry = next(c for c in corrections if c["wrong"] == "さんぷるぼっと")
         assert entry["correct"] == "Core"
         assert entry["note"] == "英語表記"
         # Should not add a duplicate
-        assert sum(1 for c in corrections if c["wrong"] == "みらい") == 1
+        assert sum(1 for c in corrections if c["wrong"] == "さんぷるぼっと") == 1
 
     def test_add_correction_without_note(self, stt_dict):
         stt_dict.add_correction("ぷろぐらむ", "プログラム")
@@ -236,10 +236,10 @@ class TestCorrectionCRUD:
         assert entry["note"] == ""
 
     def test_remove_correction(self, stt_dict):
-        assert stt_dict.remove_correction("みらい") is True
+        assert stt_dict.remove_correction("さんぷるぼっと") is True
         corrections = stt_dict.list_corrections()
         wrong_values = [c["wrong"] for c in corrections]
-        assert "みらい" not in wrong_values
+        assert "さんぷるぼっと" not in wrong_values
 
     def test_remove_nonexistent_correction(self, stt_dict):
         assert stt_dict.remove_correction("存在しない") is False
@@ -320,8 +320,8 @@ class TestEdgeCases:
         assert "AIU" in result
 
     def test_corrections_and_patterns_combined(self, stt_dict):
-        result = stt_dict.correct("みらいにおでんわしました 500えんです")
-        assert "MIRAI" in result
+        result = stt_dict.correct("さんぷるぼっとにおでんわしました 500えんです")
+        assert "SampleBot" in result
         assert "お電話" in result
         assert "500円" in result
 
@@ -406,7 +406,7 @@ class TestVoskSTTIntegration:
         mock_recognizer = MagicMock()
         mock_recognizer.AcceptWaveform.return_value = True
         mock_recognizer.FinalResult.return_value = json.dumps(
-            {"text": "みらいにでんわしました"}
+            {"text": "さんぷるぼっとにでんわしました"}
         )
         mock_recognizer_cls.return_value = mock_recognizer
 
@@ -418,8 +418,8 @@ class TestVoskSTTIntegration:
         audio = np.zeros(16000, dtype=np.int16)
         result = stt.recognize(audio)
 
-        assert "MIRAI" in result
-        assert "みらい" not in result
+        assert "SampleBot" in result
+        assert "さんぷるぼっと" not in result
 
     @patch("src.stt.vosk_stt.SetLogLevel")
     @patch("src.stt.vosk_stt.KaldiRecognizer")
@@ -437,7 +437,7 @@ class TestVoskSTTIntegration:
         mock_recognizer = MagicMock()
         mock_recognizer.AcceptWaveform.return_value = True
         mock_recognizer.FinalResult.return_value = json.dumps(
-            {"text": "みらいにでんわしました"}
+            {"text": "さんぷるぼっとにでんわしました"}
         )
         mock_recognizer_cls.return_value = mock_recognizer
 
@@ -447,7 +447,7 @@ class TestVoskSTTIntegration:
         result = stt.recognize(audio)
 
         # Without dictionary, text should be unchanged
-        assert result == "みらいにでんわしました"
+        assert result == "さんぷるぼっとにでんわしました"
 
     @patch("src.stt.vosk_stt.SetLogLevel")
     @patch("src.stt.vosk_stt.KaldiRecognizer")

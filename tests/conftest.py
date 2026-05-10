@@ -53,8 +53,8 @@ def pronunciation_dict_path(tmp_path):
     """Create a temporary pronunciation dictionary."""
     dict_content = """
 terms:
-  - original: "WellAI"
-    reading: "ウェルアイ"
+  - original: "SampleCorp"
+    reading: "サンプルコープ"
     priority: high
   - original: "API"
     reading: "エーピーアイ"
